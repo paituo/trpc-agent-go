@@ -16,6 +16,8 @@ import (
 	"math/rand"
 	"os"
 	"path/filepath"
+	"strings"
+	"sync/atomic"
 	"time"
 
 	"go.uber.org/zap"
@@ -49,13 +51,68 @@ var (
 	logFile       *os.File
 )
 
+// EnvLogConsole 控制控制台（stdout）输出是否启用。取值 off/false/0/none 表示关闭，
+// 其余（含未设置）保持启用。判定发生在包变量初始化阶段，因此能拦住所有导入者
+// （config、各插件、业务包）init 期的日志——那是 main 里任何参数都到不了的时刻。
+const EnvLogConsole = "TRPC_AGENT_LOG_CONSOLE"
+
+// consoleGate 是 console core 的 LevelEnabler，支持进程内任意时刻彻底关闭控制台输出。
+// 关闭时 Enabled 直接返回 false，zap 不编码、不写出。
+//
+// 为什么用门控器而不是"把 sink 换成 discard writer"：AddFileOutput 的实现是
+// zapcore.NewTee(现有 core, fileCore) 后【替换】Default，tee 完成后外部再也拿不到
+// console core 的句柄。门控器是同一个指针对象，被新旧 core 共同持有，因此 tee 之后
+// 依然可控，且 AddFileOutput 无需任何改动。
+type consoleGate struct{ off atomic.Bool }
+
+func newConsoleGate(off bool) *consoleGate {
+	g := &consoleGate{}
+	g.off.Store(off)
+	return g
+}
+
+// Enabled 实现 zapcore.LevelEnabler：关闭时一律不写；开启时沿用 consoleZapLevel
+// 的既有级别语义（SetConsoleLevel 仍然有效）。
+func (g *consoleGate) Enabled(l zapcore.Level) bool {
+	if g.off.Load() {
+		return false
+	}
+	return consoleZapLevel.Enabled(l)
+}
+
+// consoleOut 由包变量初始化表达式完成判定（早于任何 init()）。
+var consoleOut = newConsoleGate(consoleDisabledByProcess())
+
+// consoleDisabledByProcess 读取 TRPC_AGENT_LOG_CONSOLE 判定是否关闭控制台输出。
+//
+// 只认 env、不认命令行 flag：本包的初始化早于调用方 main 的参数解析，而框架的
+// app.MainWithOptions 对未定义的 flag 会直接报错，加 flag 需要同时修改 args 契约，
+// 回归面大于收益。
+func consoleDisabledByProcess() bool {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv(EnvLogConsole))) {
+	case "off", "false", "0", "none":
+		return true
+	default:
+		return false
+	}
+}
+
+// SetConsoleEnabled 在运行期开启/关闭控制台输出，返回此前的状态。
+// 它对 main 之后的日志生效；init 期的判定见 consoleDisabledByProcess。
+func SetConsoleEnabled(on bool) bool {
+	return !consoleOut.off.Swap(!on)
+}
+
+// ConsoleEnabled 报告当前控制台输出是否开启。
+func ConsoleEnabled() bool { return !consoleOut.off.Load() }
+
 // Default borrows logging utilities from zap.
 // You may replace it with whatever logger you like as long as it implements log.Logger interface.
 var Default Logger = zap.New(
 	zapcore.NewCore(
 		zapcore.NewConsoleEncoder(encoderConfig),
 		zapcore.AddSync(os.Stdout),
-		consoleZapLevel,
+		consoleOut,
 	),
 	zap.AddCaller(),
 	zap.AddCallerSkip(1),
@@ -68,7 +125,7 @@ var ContextDefault Logger = zap.New(
 	zapcore.NewCore(
 		zapcore.NewConsoleEncoder(encoderConfig),
 		zapcore.AddSync(os.Stdout),
-		consoleZapLevel,
+		consoleOut,
 	),
 	zap.AddCaller(),
 	zap.AddCallerSkip(1),
