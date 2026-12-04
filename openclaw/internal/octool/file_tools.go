@@ -727,7 +727,18 @@ func readWorkbookRows(
 func readLegacyWorkbookRows(
 	path string,
 	sheet string,
-) ([][]string, string, error) {
+) (rows [][]string, name string, err error) {
+	// 兜底：extrame/xls 在畸形 .xls 上仍有其他 nil 解引用路径
+	// （如 Row.LastCol/Col 解引用 r.info），panic 会击穿整个 flow
+	// （llmflow 只能兜底为 flow panic），这里转为 error，
+	// 让调用方回退 xlsx 读取器或返回干净的工具错误。
+	defer func() {
+		if r := recover(); r != nil {
+			rows, name, err = nil, "", fmt.Errorf(
+				"read legacy spreadsheet panic: %v", r,
+			)
+		}
+	}()
 	file, err := os.Open(path)
 	if err != nil {
 		return nil, "", fmt.Errorf("open legacy spreadsheet: %w", err)
@@ -762,9 +773,9 @@ func readLegacyWorkbookRows(
 	if selected == nil {
 		return nil, "", errors.New(errSpreadsheetSheetEmpty)
 	}
-	rows := make([][]string, 0, int(selected.MaxRow)+1)
+	rows = make([][]string, 0, int(selected.MaxRow)+1)
 	for rowIndex := 0; rowIndex <= int(selected.MaxRow); rowIndex++ {
-		row := selected.Row(rowIndex)
+		row := legacyRow(selected, rowIndex)
 		if row == nil {
 			rows = append(rows, nil)
 			continue
@@ -781,6 +792,21 @@ func readLegacyWorkbookRows(
 		rows = append(rows, trimTrailingEmptyCells(values))
 	}
 	return rows, selected.Name, nil
+}
+
+// legacyRow 取旧版工作表的某一行。
+//
+// extrame/xls 的 (*WorkSheet).Row 在返回前会解引用 map 查找结果
+// （row.wb = w.wb），BIFF 中没有 ROW 记录的空白行（不在 rows map
+// 里）会触发 nil 解引用 panic。这里 recover 成 nil，让调用方按
+// 既有空行分支处理，保持数据语义不变且不击穿 flow。
+func legacyRow(sheet *legacyxls.WorkSheet, index int) (row *legacyxls.Row) {
+	defer func() {
+		if r := recover(); r != nil {
+			row = nil
+		}
+	}()
+	return sheet.Row(index)
 }
 
 func selectSpreadsheetRows(
