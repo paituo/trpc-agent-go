@@ -5477,7 +5477,12 @@ func TestResolveWorkspaceSkillsRoot_IgnoresRepoBundled(t *testing.T) {
 
 func TestResolveSkillRoots_IncludesExpectedRoots(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	// os.UserHomeDir honors HOME on Unix but USERPROFILE on Windows.
+	if runtime.GOOS == "windows" {
+		t.Setenv("USERPROFILE", home)
+	} else {
+		t.Setenv("HOME", home)
+	}
 
 	cwd := t.TempDir()
 	require.NoError(t, os.MkdirAll(
@@ -5486,8 +5491,13 @@ func TestResolveSkillRoots_IncludesExpectedRoots(t *testing.T) {
 	))
 
 	stateDir := t.TempDir()
+	// The .agents and managed roots are opt-in flags; this test covers the
+	// fully enabled configuration.
 	cfg := agentConfig{
-		StateDir: stateDir,
+		StateDir:                 stateDir,
+		SkillsProjectAgentsRoot:  true,
+		SkillsPersonalAgentsRoot: true,
+		SkillsManagedRoot:        true,
 		SkillsExtraDirs: []string{
 			"extra1",
 			"extra2",

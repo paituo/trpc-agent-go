@@ -66,7 +66,10 @@ func TestMaybeEnableLangfuse_OptionalFailureReturnsStatus(t *testing.T) {
 	require.True(t, rt.adminStatus.Enabled)
 	require.False(t, rt.adminStatus.Ready)
 	require.Equal(t, "boom", rt.adminStatus.Error)
-	require.Nil(t, rt.runOptionResolver)
+	// A non-nil resolver is expected even on failure: maybeEnableLangfuse
+	// always chains in the debug-recorder resolver so OTel trace IDs keep
+	// reaching the debug recorder regardless of Langfuse startup status.
+	require.NotNil(t, rt.runOptionResolver)
 }
 
 func TestMaybeEnableLangfuse_RequiredFailureReturnsError(t *testing.T) {
@@ -123,7 +126,9 @@ func TestMaybeEnableLangfuse_DisabledReturnsStatusOnly(t *testing.T) {
 	require.NotNil(t, rt)
 	require.False(t, rt.adminStatus.Enabled)
 	require.False(t, rt.adminStatus.Ready)
-	require.Nil(t, rt.runOptionResolver)
+	// Langfuse disabled still yields a non-nil resolver: it is the
+	// debug-recorder resolver used for trace-ID propagation.
+	require.NotNil(t, rt.runOptionResolver)
 	require.Nil(t, rt.shutdown)
 }
 
@@ -212,9 +217,12 @@ func TestBuildLangfuseRunOptionResolver_SetsTraceID(t *testing.T) {
 		}))
 	})
 
-	resolver := buildLangfuseRunOptionResolver(runOptions{
-		AppName: "openclaw",
-	})
+	// Trace-ID propagation moved to the debug-recorder resolver, which
+	// maybeEnableLangfuse always chains ahead of the Langfuse resolver.
+	resolver := chainRunOptionResolvers(
+		buildDebugRecorderRunOptionResolver(runOptions{}),
+		buildLangfuseRunOptionResolver(runOptions{AppName: "openclaw"}),
+	)
 	ctx, runOpts, err := resolver(context.Background(), gateway.RunOptionInput{
 		Inbound: gateway.InboundMessage{
 			Channel:   "wecom",
@@ -254,9 +262,24 @@ func TestBuildLangfuseRunOptionResolver_SetsTraceID(t *testing.T) {
 		"msg-1",
 		bag.Member(langfuseMetadataMessageID).Value(),
 	)
+	// The trace name carries the local hostname suffix, so derive the
+	// expectation from the production helper instead of hard-coding it.
+	expectedTraceName := buildLangfuseTraceName(
+		"openclaw",
+		gateway.RunOptionInput{
+			Inbound: gateway.InboundMessage{
+				Channel:   "wecom",
+				MessageID: "msg-1",
+			},
+			UserID:    "u1",
+			SessionID: "s1",
+			RequestID: "req-1",
+		},
+		localLangfuseHostname(),
+	)
 	require.Equal(
 		t,
-		"wecom request",
+		expectedTraceName,
 		bag.Member(langfuseTraceNameKey).Value(),
 	)
 
@@ -269,7 +292,7 @@ func TestBuildLangfuseRunOptionResolver_SetsTraceID(t *testing.T) {
 		if string(attr.Key) != langfuseTraceNameKey {
 			continue
 		}
-		require.Equal(t, "wecom msg-1", attr.Value.AsString())
+		require.Equal(t, expectedTraceName, attr.Value.AsString())
 		foundTraceName = true
 	}
 	require.True(t, foundTraceName)
@@ -444,9 +467,13 @@ func TestBuildLangfuseRunOptionResolver_InvalidSpanContext(
 		}))
 	})
 
-	resolver := buildLangfuseRunOptionResolver(runOptions{
-		AppName: "openclaw",
-	})
+	// The trace-ID callback lives in the debug-recorder resolver, which
+	// maybeEnableLangfuse always chains ahead of the Langfuse resolver. Use the
+	// same composition here so the callback under test is actually installed.
+	resolver := chainRunOptionResolvers(
+		buildDebugRecorderRunOptionResolver(runOptions{}),
+		buildLangfuseRunOptionResolver(runOptions{AppName: "openclaw"}),
+	)
 	_, runOpts, err := resolver(context.Background(), gateway.RunOptionInput{
 		Inbound: gateway.InboundMessage{
 			Channel: "wecom",
@@ -550,9 +577,21 @@ func TestBuildLangfuseRunOptionResolver_AppendsAgentName(t *testing.T) {
 	require.NoError(t, err)
 
 	bag := baggage.FromContext(ctx)
+	expectedTraceName := buildLangfuseTraceName(
+		"openclaw",
+		gateway.RunOptionInput{
+			Inbound: gateway.InboundMessage{
+				Channel:   "wecom",
+				MessageID: "msg-1",
+			},
+			UserID:    "u1",
+			RequestID: "req-1",
+		},
+		localLangfuseHostname(),
+	) + " [AIZJ]"
 	require.Equal(
 		t,
-		"wecom u1 request [AIZJ]",
+		expectedTraceName,
 		bag.Member(langfuseTraceNameKey).Value(),
 	)
 	require.Equal(
@@ -578,7 +617,19 @@ func TestBuildLangfuseRunOptionResolver_NoAgentNameKeepsPlainTraceName(t *testin
 	require.NoError(t, err)
 
 	bag := baggage.FromContext(ctx)
-	require.Equal(t, "wecom u1 request", bag.Member(langfuseTraceNameKey).Value())
+	expectedTraceName := buildLangfuseTraceName(
+		"openclaw",
+		gateway.RunOptionInput{
+			Inbound: gateway.InboundMessage{
+				Channel:   "wecom",
+				MessageID: "msg-1",
+			},
+			UserID:    "u1",
+			RequestID: "req-1",
+		},
+		localLangfuseHostname(),
+	)
+	require.Equal(t, expectedTraceName, bag.Member(langfuseTraceNameKey).Value())
 	require.Empty(t, bag.Member(langfuseMetadataAgentName).Value())
 }
 
