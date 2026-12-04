@@ -66,7 +66,7 @@ func BuildRerankInputJSON(q *Query, results []*Result) string {
 		queryText = q.Text
 	}
 	input := struct {
-		Query     string    `json:"query"`
+		Query     string     `json:"query"`
 		InputDocs []inputDoc `json:"input_docs"`
 	}{
 		Query:     queryText,

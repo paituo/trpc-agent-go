@@ -13,8 +13,8 @@ import (
 	"fmt"
 	"strings"
 
-	"golang.org/x/net/html"
 	lua "github.com/yuin/gopher-lua"
+	"golang.org/x/net/html"
 )
 
 const htmlElementTypeName = "html_element"
@@ -294,11 +294,11 @@ func checkHTMLElement(L *lua.LState, n int) *htmlElement {
 
 // cssSelector represents a parsed simple CSS selector.
 type cssSelector struct {
-	tag      string // tag name, empty if not specified
-	id       string // #id value, empty if not specified
-	class    string // .class value, empty if not specified
-	attr     string // [attr] name, empty if not specified
-	attrVal  string // [attr=val] value, empty if not specified
+	tag     string // tag name, empty if not specified
+	id      string // #id value, empty if not specified
+	class   string // .class value, empty if not specified
+	attr    string // [attr] name, empty if not specified
+	attrVal string // [attr=val] value, empty if not specified
 }
 
 // parseSimpleSelector parses a simple CSS selector string.

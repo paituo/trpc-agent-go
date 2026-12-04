@@ -676,9 +676,9 @@ func (m *KBModule) luaSearch(L *lua.LState) int {
 
 	// Build search request for BuiltinKnowledge.Search (完整 RAG 流水线，含 reranker).
 	searchReq := &knowledge.SearchRequest{
-		Query:     queryText,
+		Query:      queryText,
 		MaxResults: limit,
-		MinScore:  minScore,
+		MinScore:   minScore,
 		SearchMode: searchMode,
 	}
 	if len(metadataFilter) > 0 {

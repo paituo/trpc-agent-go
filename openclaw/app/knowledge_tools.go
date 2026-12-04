@@ -158,9 +158,9 @@ func buildKnowledgeTools(
 	}
 
 	type resolvedKnowledge struct {
-		kb               knowledge.Knowledge
-		description      string
-		maxResults       int
+		kb                knowledge.Knowledge
+		description       string
+		maxResults        int
 		agenticFilterInfo map[string][]any
 	}
 	knowledges := make(map[string]*resolvedKnowledge, len(entries))
@@ -188,9 +188,9 @@ func buildKnowledgeTools(
 			)
 		}
 		knowledges[entry.Name] = &resolvedKnowledge{
-			kb:               kb,
-			description:      entry.Description,
-			maxResults:       entry.MaxResults,
+			kb:                kb,
+			description:       entry.Description,
+			maxResults:        entry.MaxResults,
 			agenticFilterInfo: agenticFilterInfo,
 		}
 	}

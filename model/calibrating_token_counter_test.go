@@ -178,7 +178,7 @@ func TestCalibratingTokenCounter_MinimumOneToken(t *testing.T) {
 	cc := NewCalibratingTokenCounter(inner)
 
 	// Calibrate with a very small factor: factor = 0.1/1 = 0.1
-	cc.Calibrate(1, 0) // This is skipped because actual <= 0
+	cc.Calibrate(1, 0)  // This is skipped because actual <= 0
 	cc.Calibrate(10, 1) // factor = 0.1
 
 	// CountTokens should return at least 1

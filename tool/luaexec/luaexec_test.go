@@ -1502,7 +1502,7 @@ func TestResolveScriptPath(t *testing.T) {
 	t.Run("allowed path", func(t *testing.T) {
 		cfg := Config{
 			EnableScriptPathWhitelist: true,
-			AllowedScriptDirs:        []string{tmpDir},
+			AllowedScriptDirs:         []string{tmpDir},
 		}
 		resolved, err := resolveScriptPath(filepath.Join(tmpDir, "test.lua"), cfg)
 		assert.NoError(t, err)
@@ -1512,7 +1512,7 @@ func TestResolveScriptPath(t *testing.T) {
 	t.Run("path traversal blocked", func(t *testing.T) {
 		cfg := Config{
 			EnableScriptPathWhitelist: true,
-			AllowedScriptDirs:        []string{tmpDir},
+			AllowedScriptDirs:         []string{tmpDir},
 		}
 		_, err := resolveScriptPath(filepath.Join(tmpDir, "..", "..", "etc", "passwd"), cfg)
 		assert.Error(t, err)
@@ -1532,7 +1532,7 @@ func TestResolveScriptPath(t *testing.T) {
 		tmpDir2 := t.TempDir()
 		cfg := Config{
 			EnableScriptPathWhitelist: true,
-			AllowedScriptDirs:        []string{tmpDir, tmpDir2},
+			AllowedScriptDirs:         []string{tmpDir, tmpDir2},
 		}
 		resolved, err := resolveScriptPath(filepath.Join(tmpDir2, "test.lua"), cfg)
 		assert.NoError(t, err)

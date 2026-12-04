@@ -55,9 +55,9 @@ type sqliteSessionConfig struct {
 	TablePref  string `yaml:"table_prefix,omitempty"`
 
 	// Search-related options.
-	IndexDimension int                    `yaml:"index_dimension,omitempty"`
-	MaxResults     int                    `yaml:"max_results,omitempty"`
-	Embedder       *openAIEmbedderConfig  `yaml:"embedder,omitempty"`
+	IndexDimension int                   `yaml:"index_dimension,omitempty"`
+	MaxResults     int                   `yaml:"max_results,omitempty"`
+	Embedder       *openAIEmbedderConfig `yaml:"embedder,omitempty"`
 }
 
 type sqliteMemoryConfig struct {

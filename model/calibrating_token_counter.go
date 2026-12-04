@@ -35,10 +35,10 @@ import (
 type CalibratingTokenCounter struct {
 	inner TokenCounter
 
-	mu               sync.RWMutex
-	factor           float64 // correction factor, 1.0 = no correction
-	calibrated       bool
-	accumulatedRaw   int // sum of raw (inner) estimates since last calibration
+	mu             sync.RWMutex
+	factor         float64 // correction factor, 1.0 = no correction
+	calibrated     bool
+	accumulatedRaw int // sum of raw (inner) estimates since last calibration
 }
 
 // NewCalibratingTokenCounter creates a CalibratingTokenCounter wrapping

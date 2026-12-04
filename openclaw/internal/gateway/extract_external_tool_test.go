@@ -35,7 +35,7 @@ func toolCallEvent(name, args string) *event.Event {
 // external tools were rendered as raw JSON cards instead of interactive cards.
 func TestExtractExternalToolCalls(t *testing.T) {
 	ext := map[string]struct{}{
-		"askuserquestion":         {},
+		"askuserquestion":          {},
 		"lobsterai_image_generate": {},
 	}
 

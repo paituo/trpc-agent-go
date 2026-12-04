@@ -17,8 +17,8 @@ import (
 	"strings"
 
 	"github.com/tiktoken-go/tokenizer"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 	"trpc.group/trpc-go/trpc-agent-go/log"
+	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 // Counter implements a tiktoken-based token counter compatible with model.TokenCounter.

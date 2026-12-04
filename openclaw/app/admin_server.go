@@ -177,8 +177,8 @@ func buildAdminConfig(
 			opts.ToolProviders,
 			browserManaged,
 		),
-		Cron: cronSvc,
-		Exec: execMgr,
+		Cron:         cronSvc,
+		Exec:         execMgr,
 		StaticMounts: opts.AdminStaticMounts,
 	}
 }

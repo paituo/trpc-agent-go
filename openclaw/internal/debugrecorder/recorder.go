@@ -40,8 +40,8 @@ const (
 	modeFull Mode = "full"
 	modeSafe Mode = "safe"
 
-	defaultDateDirLayout    = "20060102"
-	defaultTimeLayout       = "150405"
+	defaultDateDirLayout     = "20060102"
+	defaultTimeLayout        = "150405"
 	defaultSessionTimeLayout = "20060102-150405"
 
 	defaultTraceDirPerm = 0o700
@@ -281,13 +281,13 @@ func (r *Recorder) newTraceDir(
 }
 
 type traceRef struct {
-	TraceDir  string       `json:"trace_dir"`
-	StartedAt time.Time    `json:"started_at"`
-	Channel   string       `json:"channel,omitempty"`
-	SessionID string       `json:"session_id,omitempty"`
-	RequestID string       `json:"request_id,omitempty"`
-	MessageID string       `json:"message_id,omitempty"`
-	TraceID   string       `json:"trace_id,omitempty"`
+	TraceDir    string          `json:"trace_dir"`
+	StartedAt   time.Time       `json:"started_at"`
+	Channel     string          `json:"channel,omitempty"`
+	SessionID   string          `json:"session_id,omitempty"`
+	RequestID   string          `json:"request_id,omitempty"`
+	MessageID   string          `json:"message_id,omitempty"`
+	TraceID     string          `json:"trace_id,omitempty"`
 	ChildTraces []childTraceRef `json:"child_traces,omitempty"`
 }
 

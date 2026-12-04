@@ -128,13 +128,13 @@ type Config struct {
 
 func defaultConfig() Config {
 	return Config{
-		Name:                       defaultToolSetName,
-		DefaultTimeout:             300,
-		MaxOutputLen:               65536,
-		MaxErrorLen:                1024,
-		AllowIOLib:                 false,
-		AllowOSLib:                 false,
-		AllowFSLib:                 true,
-		EnableScriptPathWhitelist:  true,
+		Name:                      defaultToolSetName,
+		DefaultTimeout:            300,
+		MaxOutputLen:              65536,
+		MaxErrorLen:               1024,
+		AllowIOLib:                false,
+		AllowOSLib:                false,
+		AllowFSLib:                true,
+		EnableScriptPathWhitelist: true,
 	}
 }

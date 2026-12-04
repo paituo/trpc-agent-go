@@ -298,11 +298,11 @@ func TestPlanner_IntentDescriptionDetection(t *testing.T) {
 		description    string
 	}{
 		{
-			name:           "intent_description_i_will",
-			content:        "I will fetch the Special:Log page for the Legume article to inspect log entries.",
-			done:           true,
-			expectedDone:   false, // Should be marked as not done
-			description:    "Intent description with 'I will' should not be final",
+			name:         "intent_description_i_will",
+			content:      "I will fetch the Special:Log page for the Legume article to inspect log entries.",
+			done:         true,
+			expectedDone: false, // Should be marked as not done
+			description:  "Intent description with 'I will' should not be final",
 		},
 		{
 			name:           "intent_with_action_tag",
@@ -329,11 +329,11 @@ func TestPlanner_IntentDescriptionDetection(t *testing.T) {
 			description:    "Content with FINAL_ANSWER tag should be final",
 		},
 		{
-			name:           "empty_final_answer_tag",
-			content:        FinalAnswerTag,
-			done:           true,
-			expectedDone:   false,
-			description:    "Empty FINAL_ANSWER tag should not be final",
+			name:         "empty_final_answer_tag",
+			content:      FinalAnswerTag,
+			done:         true,
+			expectedDone: false,
+			description:  "Empty FINAL_ANSWER tag should not be final",
 		},
 		{
 			name: "final_answer_tag_then_action",
@@ -341,9 +341,9 @@ func TestPlanner_IntentDescriptionDetection(t *testing.T) {
 				[]string{FinalAnswerTag, ActionTag},
 				"\n\n",
 			),
-			done:           true,
-			expectedDone:   false,
-			description:    "FINAL_ANSWER tag without answer should not be final",
+			done:         true,
+			expectedDone: false,
+			description:  "FINAL_ANSWER tag without answer should not be final",
 		},
 		{
 			name: "action_with_final_answer_prefix",
@@ -376,11 +376,11 @@ func TestPlanner_IntentDescriptionDetection(t *testing.T) {
 			description:    "Normal response without intent patterns should remain final",
 		},
 		{
-			name:           "empty_content",
-			content:        "",
-			done:           true,
-			expectedDone:   true, // Empty content is not an intent description
-			description:    "Empty content should remain final",
+			name:         "empty_content",
+			content:      "",
+			done:         true,
+			expectedDone: true, // Empty content is not an intent description
+			description:  "Empty content should remain final",
 		},
 	}
 

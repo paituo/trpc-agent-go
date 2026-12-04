@@ -25,11 +25,11 @@ import (
 )
 
 const (
-	toolSubagentsSpawn     = "subagents_spawn"
-	toolSubagentsList      = "subagents_list"
-	toolSubagentsGet       = "subagents_get"
-	toolSubagentsCancel    = "subagents_cancel"
-	toolSubagentsWait      = "subagents_wait"
+	toolSubagentsSpawn      = "subagents_spawn"
+	toolSubagentsList       = "subagents_list"
+	toolSubagentsGet        = "subagents_get"
+	toolSubagentsCancel     = "subagents_cancel"
+	toolSubagentsWait       = "subagents_wait"
 	toolSubagentsTranscript = "subagents_transcript"
 
 	toolSessionsSpawn  = "sessions_spawn"
@@ -63,11 +63,11 @@ type ToolsConfig struct {
 }
 
 type Tools struct {
-	spawn  *spawnTool
-	list   *listTool
-	get    *getTool
-	cancel *cancelTool
-	wait   *waitTool
+	spawn      *spawnTool
+	list       *listTool
+	get        *getTool
+	cancel     *cancelTool
+	wait       *waitTool
 	transcript *transcriptTool
 
 	spawnAlias  *spawnTool

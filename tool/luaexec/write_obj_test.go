@@ -281,18 +281,18 @@ func TestWriteObj_source_fields场景(t *testing.T) {
 	t.Run("source_fields自动设置来源位置", func(t *testing.T) {
 		inner := callWriteObj(t, ct, scriptPath, map[string]any{
 			"obj_data": map[string]any{
-				"序号":     1,
-				"工程名称":   "测试工程",
-				"电压等级":   "110kV",
-				"工程性质":   "新建",
+				"序号":   1,
+				"工程名称": "测试工程",
+				"电压等级": "110kV",
+				"工程性质": "新建",
 			},
 			"obj_drafts_path": objDraftsPath,
 			"field_rule_path": frFilePath,
 			"source_fields": map[string]any{
-				"序号":    "初设说明书.md::工程概况|100-250→1",
-				"工程名称":  "初设说明书.md::工程概况|100-250→测试工程",
-				"电压等级":  "初设说明书.md::工程概况|100-250→110kV",
-				"工程性质":  "初设说明书.md::工程概况|100-250→新建",
+				"序号":   "初设说明书.md::工程概况|100-250→1",
+				"工程名称": "初设说明书.md::工程概况|100-250→测试工程",
+				"电压等级": "初设说明书.md::工程概况|100-250→110kV",
+				"工程性质": "初设说明书.md::工程概况|100-250→新建",
 			},
 		})
 
@@ -311,9 +311,9 @@ func TestWriteObj_source_fields场景(t *testing.T) {
 	t.Run("source_fields合并到已有来源位置", func(t *testing.T) {
 		inner1 := callWriteObj(t, ct, scriptPath, map[string]any{
 			"obj_data": map[string]any{
-				"序号":    2,
-				"工程名称":  "测试工程2",
-				"电压等级":  "220kV",
+				"序号":   2,
+				"工程名称": "测试工程2",
+				"电压等级": "220kV",
 				"来源位置": map[string]any{
 					"工程名称": "旧文档.md::章节|1-50→测试工程2",
 				},
@@ -344,11 +344,11 @@ func TestWriteObj_write_mode场景(t *testing.T) {
 
 	_ = callWriteObj(t, ct, scriptPath, map[string]any{
 		"obj_data": map[string]any{
-			"序号":     1,
-			"工程名称":   "测试工程",
-			"电压等级":   "110kV",
-			"工程性质":   "新建",
-			"地区类型":   "Ⅱ类",
+			"序号":   1,
+			"工程名称": "测试工程",
+			"电压等级": "110kV",
+			"工程性质": "新建",
+			"地区类型": "Ⅱ类",
 			"来源位置": map[string]any{
 				"工程名称": "doc.md::章节|1-50→测试工程",
 				"电压等级": "doc.md::章节|1-50→110kV",
@@ -362,9 +362,9 @@ func TestWriteObj_write_mode场景(t *testing.T) {
 	t.Run("overwrite模式-整体替换", func(t *testing.T) {
 		inner := callWriteObj(t, ct, scriptPath, map[string]any{
 			"obj_data": map[string]any{
-				"序号":    1,
-				"工程名称":  "测试工程",
-				"电压等级":  "220kV",
+				"序号":   1,
+				"工程名称": "测试工程",
+				"电压等级": "220kV",
 			},
 			"obj_drafts_path": objDraftsPath,
 			"field_rule_path": frFilePath,
@@ -388,10 +388,10 @@ func TestWriteObj_write_mode场景(t *testing.T) {
 	t.Run("merge模式-增量合并", func(t *testing.T) {
 		_ = callWriteObj(t, ct, scriptPath, map[string]any{
 			"obj_data": map[string]any{
-				"序号":    2,
-				"工程名称":  "测试工程-merge",
-				"电压等级":  "110kV",
-				"工程性质":  "新建",
+				"序号":   2,
+				"工程名称": "测试工程-merge",
+				"电压等级": "110kV",
+				"工程性质": "新建",
 				"来源位置": map[string]any{
 					"工程名称": "doc.md::章节|1-50→测试工程-merge",
 				},
@@ -402,9 +402,9 @@ func TestWriteObj_write_mode场景(t *testing.T) {
 
 		inner := callWriteObj(t, ct, scriptPath, map[string]any{
 			"obj_data": map[string]any{
-				"序号":    2,
-				"工程名称":  "测试工程-merge",
-				"电压等级":  "220kV",
+				"序号":   2,
+				"工程名称": "测试工程-merge",
+				"电压等级": "220kV",
 				"来源位置": map[string]any{
 					"电压等级": "new_doc.md::章节|1-50→220kV",
 				},
@@ -443,10 +443,10 @@ func TestWriteObj_field_rule_path场景(t *testing.T) {
 			"rules_path":  notExistRulePath,
 		},
 		"subcategory": map[string]any{
-			"name":           "新建信息",
-			"project_name":   "测试工程",
-			"key_fields":     []string{"工程名称"},
-			"field_count":    0,
+			"name":         "新建信息",
+			"project_name": "测试工程",
+			"key_fields":   []string{"工程名称"},
+			"field_count":  0,
 			"field_definitions": []map[string]string{
 				{"字段": "工程名称", "来源": "直提", "约束值": "必须存在", "说明": "工程名称"},
 			},
@@ -498,20 +498,20 @@ func TestWriteObj_field_rule_path场景(t *testing.T) {
 	t.Run("字段校验通过", func(t *testing.T) {
 		inner := callWriteObj(t, ct, scriptPath, map[string]any{
 			"obj_data": map[string]any{
-				"序号":     1,
-				"工程名称":   "测试工程",
-				"项目划分":   "架空输电线路工程",
-				"工程阶段":   "初步设计概算",
-				"定额规范":   "电网预规2025年版",
-				"地区规范":   "预规",
-				"电压等级":   "110kV",
-				"工程性质":   "新建",
-				"地区类型":   "Ⅱ类",
-				"架线类型":   "一般线路",
-				"编制模式":   "统计工程量",
-				"阶段类型":   "概预算",
-				"项目类型":   "线路",
-				"特殊地区":   "常规地区",
+				"序号":   1,
+				"工程名称": "测试工程",
+				"项目划分": "架空输电线路工程",
+				"工程阶段": "初步设计概算",
+				"定额规范": "电网预规2025年版",
+				"地区规范": "预规",
+				"电压等级": "110kV",
+				"工程性质": "新建",
+				"地区类型": "Ⅱ类",
+				"架线类型": "一般线路",
+				"编制模式": "统计工程量",
+				"阶段类型": "概预算",
+				"项目类型": "线路",
+				"特殊地区": "常规地区",
 			},
 			"obj_drafts_path": objDraftsPath,
 			"field_rule_path": frFilePath,
@@ -525,9 +525,9 @@ func TestWriteObj_field_rule_path场景(t *testing.T) {
 	t.Run("缺少字段-应成功通过", func(t *testing.T) {
 		inner := callWriteObj(t, ct, scriptPath, map[string]any{
 			"obj_data": map[string]any{
-				"序号":    2,
-				"工程名称":  "测试工程2",
-				"电压等级":  "110kV",
+				"序号":   2,
+				"工程名称": "测试工程2",
+				"电压等级": "110kV",
 			},
 			"obj_drafts_path": objDraftsPath,
 			"field_rule_path": frFilePath,
@@ -541,22 +541,22 @@ func TestWriteObj_field_rule_path场景(t *testing.T) {
 	t.Run("字段校验失败-多余字段", func(t *testing.T) {
 		inner := callWriteObj(t, ct, scriptPath, map[string]any{
 			"obj_data": map[string]any{
-				"序号":     3,
-				"工程名称":   "测试工程3",
-				"项目划分":   "架空输电线路工程",
-				"工程阶段":   "初步设计概算",
-				"定额规范":   "电网预规2025年版",
-				"地区规范":   "预规",
-				"电压等级":   "110kV",
-				"工程性质":   "新建",
-				"地区类型":   "Ⅱ类",
-				"架线类型":   "一般线路",
-				"编制模式":   "统计工程量",
-				"阶段类型":   "概预算",
-				"项目类型":   "线路",
-				"特殊地区":   "常规地区",
-				"多余字段1":  "不应该存在",
-				"多余字段2":  "也不应该存在",
+				"序号":    3,
+				"工程名称":  "测试工程3",
+				"项目划分":  "架空输电线路工程",
+				"工程阶段":  "初步设计概算",
+				"定额规范":  "电网预规2025年版",
+				"地区规范":  "预规",
+				"电压等级":  "110kV",
+				"工程性质":  "新建",
+				"地区类型":  "Ⅱ类",
+				"架线类型":  "一般线路",
+				"编制模式":  "统计工程量",
+				"阶段类型":  "概预算",
+				"项目类型":  "线路",
+				"特殊地区":  "常规地区",
+				"多余字段1": "不应该存在",
+				"多余字段2": "也不应该存在",
 			},
 			"obj_drafts_path": objDraftsPath,
 			"field_rule_path": frFilePathWithDefs,
@@ -606,10 +606,10 @@ func TestWriteObj_读取模式场景(t *testing.T) {
 
 	_ = callWriteObj(t, ct, scriptPath, map[string]any{
 		"obj_data": map[string]any{
-			"序号":     1,
-			"工程名称":   "测试工程",
-			"电压等级":   "110kV",
-			"工程性质":   "新建",
+			"序号":   1,
+			"工程名称": "测试工程",
+			"电压等级": "110kV",
+			"工程性质": "新建",
 			"来源位置": map[string]any{
 				"工程名称": "doc.md::章节|1-50→测试工程",
 			},
@@ -679,25 +679,25 @@ func TestWriteObj_真实数据场景(t *testing.T) {
 		frFilePath := createTestFieldRule(t, outputDir, rulesDir, "基本信息", "新建信息", "basic_info.md", []string{"工程名称"})
 		inner := callWriteObj(t, ct, scriptPath, map[string]any{
 			"obj_data": map[string]any{
-				"序号":     1,
-				"工程名称":   "梅花~邵屯T接城东变电站110kV线路工程",
-				"项目名称":   "梅花~邵屯T接城东变电站110kV线路工程",
-				"建设单位":   "国网邢台供电公司",
-				"设计单位":   "邢台电力勘测设计院有限责任公司",
-				"建设性质":   "新建",
-				"电压等级":   "110kV",
-				"回路数":    "单回路",
-				"线路长度":   "5.43km（架空5.39km，电缆0.04km）",
-				"导线型号":   "JL3/G1A-300/25",
-				"地线型号":   "两根OPGW-48",
-				"地形":     "平地100%",
-				"起止点":    "线路起自110kV梅邵线64#大号侧，止于新建南和城东110kV变电站",
-				"批准概算":   "架空工程静态投资552万元，动态投资560万元；电缆工程静态投资93万元，动态投资94万元",
-				"建设周期":   "",
-				"资金来源":   "",
-				"项目代码":   "1183-202207C-S02-01",
-				"建设依据":   "可研批复、设计中标通知书等",
-				"备注":     "",
+				"序号":   1,
+				"工程名称": "梅花~邵屯T接城东变电站110kV线路工程",
+				"项目名称": "梅花~邵屯T接城东变电站110kV线路工程",
+				"建设单位": "国网邢台供电公司",
+				"设计单位": "邢台电力勘测设计院有限责任公司",
+				"建设性质": "新建",
+				"电压等级": "110kV",
+				"回路数":  "单回路",
+				"线路长度": "5.43km（架空5.39km，电缆0.04km）",
+				"导线型号": "JL3/G1A-300/25",
+				"地线型号": "两根OPGW-48",
+				"地形":   "平地100%",
+				"起止点":  "线路起自110kV梅邵线64#大号侧，止于新建南和城东110kV变电站",
+				"批准概算": "架空工程静态投资552万元，动态投资560万元；电缆工程静态投资93万元，动态投资94万元",
+				"建设周期": "",
+				"资金来源": "",
+				"项目代码": "1183-202207C-S02-01",
+				"建设依据": "可研批复、设计中标通知书等",
+				"备注":   "",
 				"来源位置": map[string]any{
 					"工程名称": "初设说明书.md::工程概况|100-250→梅花~邵屯T接城东变电站110kV线路工程",
 					"项目名称": "初设说明书.md::工程概况|100-250→梅花~邵屯T接城东变电站110kV线路工程",
@@ -728,12 +728,12 @@ func TestWriteObj_真实数据场景(t *testing.T) {
 		frFilePath := createTestFieldRule(t, outputDir, rulesDir, "基本信息", "编制人信息", "basic_info.md", []string{"序号"})
 		inner := callWriteObj(t, ct, scriptPath, map[string]any{
 			"obj_data": map[string]any{
-				"序号":     1,
-				"编制人":    "",
-				"编制单位":   "邢台电力勘测设计院有限责任公司",
-				"资质证书":   "工程设计(乙级)：A213006018；工程勘察(乙级)：B213012838；工程咨询(乙级)：032022010104",
-				"工程地址":   "邢台市南和县",
-				"编制时间":   "二〇二四年六月",
+				"序号":   1,
+				"编制人":  "",
+				"编制单位": "邢台电力勘测设计院有限责任公司",
+				"资质证书": "工程设计(乙级)：A213006018；工程勘察(乙级)：B213012838；工程咨询(乙级)：032022010104",
+				"工程地址": "邢台市南和县",
+				"编制时间": "二〇二四年六月",
 				"来源位置": map[string]any{
 					"编制单位": "施工组织设计大纲.md::1.2各专业设计简介|1-50→邢台电力勘测设计院有限责任公司",
 					"工程地址": "施工组织设计大纲.md::1.2各专业设计简介|1-50→邢台市南和县",
@@ -783,11 +783,11 @@ func TestWriteObj_规则解析场景(t *testing.T) {
 				"基础类型":        "灌注桩",
 				"孔径(m)":       2.2,
 				"桩长(m)":       11.8,
-				"桩入土长(m)":    11.5,
+				"桩入土长(m)":     11.5,
 				"累计深度":        11.8,
-				"基础.砼量(m3)":  47.64,
+				"基础.砼量(m3)":   47.64,
 				"一般钢筋.钢筋量(t)": 2.47,
-				"地脚螺栓(t)":    3.44,
+				"地脚螺栓(t)":     3.44,
 				"保护帽":         true,
 				"商品砼":         true,
 				"土质类型":        "Ⅰ、Ⅱ类土",
@@ -809,9 +809,9 @@ func TestWriteObj_规则解析场景(t *testing.T) {
 		frFilePath := createTestFieldRule(t, outputDir, rulesDir, "基本信息", "新建信息", "basic_info.md", []string{})
 		inner := callWriteObj(t, ct, scriptPath, map[string]any{
 			"obj_data": map[string]any{
-				"序号":    1,
-				"工程名称":  "测试工程",
-				"电压等级":  "110kV",
+				"序号":   1,
+				"工程名称": "测试工程",
+				"电压等级": "110kV",
 			},
 			"obj_drafts_path": objDraftsPath,
 			"field_rule_path": frFilePath,
@@ -829,10 +829,10 @@ func TestWriteObj_规则解析场景(t *testing.T) {
 		frFilePath := createTestFieldRule(t, outputDir, rulesDir, "杆塔组件", "铁塔", "tower_component.md", []string{"铁塔型号", "呼高(m)"})
 		inner := callWriteObj(t, ct, scriptPath, map[string]any{
 			"obj_data": map[string]any{
-				"序号":      1,
-				"铁塔型号":    "1E5-SZ1",
-				"呼高(m)":   24,
-				"基数":      2,
+				"序号":    1,
+				"铁塔型号":  "1E5-SZ1",
+				"呼高(m)": 24,
+				"基数":    2,
 			},
 			"obj_drafts_path": objDraftsPath,
 			"field_rule_path": frFilePath,
@@ -864,9 +864,9 @@ func TestWriteObj_物料写入场景(t *testing.T) {
 			"孔径(m)":       2.2,
 			"桩长(m)":       11.8,
 			"累计深度":        11.8,
-			"基础.砼量(m3)":  47.64,
+			"基础.砼量(m3)":   47.64,
 			"一般钢筋.钢筋量(t)": 2.47,
-			"地脚螺栓(t)":    3.44,
+			"地脚螺栓(t)":     3.44,
 			"保护帽":         true,
 			"商品砼":         true,
 		},

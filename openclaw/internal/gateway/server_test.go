@@ -1,4 +1,4 @@
-﻿//
+//
 // Tencent is pleased to support the open source community by making
 // trpc-agent-go available.
 //
@@ -1674,12 +1674,12 @@ func TestServer_ProcessMessage_RunOptionResolver(t *testing.T) {
 				input.Extensions["ext"],
 			)
 			return context.WithValue(
-					ctx,
-					resolverKey,
-					resolverTag,
-				), []agent.RunOption{
-					agent.WithInstruction("resolver"),
-				}, nil
+				ctx,
+				resolverKey,
+				resolverTag,
+			), []agent.RunOption{
+				agent.WithInstruction("resolver"),
+			}, nil
 		}),
 	)
 	require.NoError(t, err)
@@ -1797,14 +1797,14 @@ func TestServer_ProcessMessage_RunOptionResolver_Composes(t *testing.T) {
 			_ RunOptionInput,
 		) (context.Context, []agent.RunOption, error) {
 			return context.WithValue(
-					ctx,
-					firstKey,
-					firstTag,
-				), []agent.RunOption{
-					agent.WithTraceStartedCallback(
-						func(oteltrace.SpanContext) {},
-					),
-				}, nil
+				ctx,
+				firstKey,
+				firstTag,
+			), []agent.RunOption{
+				agent.WithTraceStartedCallback(
+					func(oteltrace.SpanContext) {},
+				),
+			}, nil
 		}),
 		WithRunOptionResolver(func(
 			ctx context.Context,
@@ -1812,14 +1812,14 @@ func TestServer_ProcessMessage_RunOptionResolver_Composes(t *testing.T) {
 		) (context.Context, []agent.RunOption, error) {
 			require.Equal(t, firstTag, ctx.Value(firstKey))
 			return context.WithValue(
-					ctx,
-					secondKey,
-					secondTag,
-				), []agent.RunOption{
-					agent.WithTraceStartedCallback(
-						func(oteltrace.SpanContext) {},
-					),
-				}, nil
+				ctx,
+				secondKey,
+				secondTag,
+			), []agent.RunOption{
+				agent.WithTraceStartedCallback(
+					func(oteltrace.SpanContext) {},
+				),
+			}, nil
 		}),
 	)
 	require.NoError(t, err)

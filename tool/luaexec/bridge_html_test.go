@@ -294,8 +294,8 @@ return {all_count = #all, elem_count = #only_elem}
 	resp := result.(map[string]any)
 	assert.Equal(t, "success", resp["status"])
 	r := resp["result"].(map[string]any)
-	assert.Equal(t, float64(2), r["all_count"])   // text node + <p>
-	assert.Equal(t, float64(1), r["elem_count"])   // only <p>
+	assert.Equal(t, float64(2), r["all_count"])  // text node + <p>
+	assert.Equal(t, float64(1), r["elem_count"]) // only <p>
 }
 
 func TestHTML_Parent(t *testing.T) {

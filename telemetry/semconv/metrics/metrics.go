@@ -102,9 +102,9 @@ const (
 	MetricContextUsageRatioByInitial  = "context.usage_ratio_by_initial" // #nosec G101 - this is a metric key name, not a credential.
 
 	MetricContextCompactionTrigger          = "context.compaction.trigger"           // #nosec G101 - this is a metric key name, not a credential.
-	MetricContextTailoringTrigger           = "context.tailoring.trigger"             // #nosec G101 - this is a metric key name, not a credential.
-	MetricContextSummaryTrigger             = "context.summary.trigger"               // #nosec G101 - this is a metric key name, not a credential.
-	MetricContextToolCompactionTrigger      = "context.tool_compaction.trigger"       // #nosec G101 - this is a metric key name, not a credential.
-	MetricContextOversizedTruncationTrigger = "context.oversized_truncation.trigger"  // #nosec G101 - this is a metric key name, not a credential.
-	MetricContextHistoryTrimTrigger         = "context.history_trim.trigger"          // #nosec G101 - this is a metric key name, not a credential.
+	MetricContextTailoringTrigger           = "context.tailoring.trigger"            // #nosec G101 - this is a metric key name, not a credential.
+	MetricContextSummaryTrigger             = "context.summary.trigger"              // #nosec G101 - this is a metric key name, not a credential.
+	MetricContextToolCompactionTrigger      = "context.tool_compaction.trigger"      // #nosec G101 - this is a metric key name, not a credential.
+	MetricContextOversizedTruncationTrigger = "context.oversized_truncation.trigger" // #nosec G101 - this is a metric key name, not a credential.
+	MetricContextHistoryTrimTrigger         = "context.history_trim.trigger"         // #nosec G101 - this is a metric key name, not a credential.
 )

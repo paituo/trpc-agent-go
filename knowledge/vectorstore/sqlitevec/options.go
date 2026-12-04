@@ -43,15 +43,15 @@ type options struct {
 }
 
 var defaultOptions = options{
-	dsn:               defaultDSN,
-	driverName:        defaultDriverName,
-	tableName:         defaultTableName,
-	metadataTableName: defaultMetadataTableName,
-	indexDimension:    defaultIndexDimension,
-	maxResults:        defaultMaxResults,
-	ftsTableName:      "knowledge_documents_fts",
-	rrfK:              60,
-	rrfCandidateRatio: 3,
+	dsn:                defaultDSN,
+	driverName:         defaultDriverName,
+	tableName:          defaultTableName,
+	metadataTableName:  defaultMetadataTableName,
+	indexDimension:     defaultIndexDimension,
+	maxResults:         defaultMaxResults,
+	ftsTableName:       "knowledge_documents_fts",
+	rrfK:               60,
+	rrfCandidateRatio:  3,
 	sparseNormConstant: 0.1,
 }
 

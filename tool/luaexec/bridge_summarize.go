@@ -203,8 +203,8 @@ func bridgeSummarizeTextRank(L *lua.LState) int {
 
 // tfidfSentence 记录句子及其 TF-IDF 得分和原始索引。
 type tfidfSentence struct {
-	index   int
-	score   float64
+	index    int
+	score    float64
 	sentence string
 }
 

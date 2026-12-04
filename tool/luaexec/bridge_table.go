@@ -14,8 +14,8 @@ import (
 	"strconv"
 	"strings"
 
-	"golang.org/x/net/html"
 	lua "github.com/yuin/gopher-lua"
+	"golang.org/x/net/html"
 )
 
 // cell represents a single cell in the table grid, tracking merge info.
@@ -381,9 +381,9 @@ func findNestedTables(tableNode *html.Node, grid [][]cell, headerRowCount int) [
 					if innerTable != nil {
 						subResult := parseTableNode(innerTable)
 						nested = append(nested, map[string]any{
-							"row":         rowIdx,
-							"col":         colIdx,
-							"sub_table":   subResult,
+							"row":       rowIdx,
+							"col":       colIdx,
+							"sub_table": subResult,
 						})
 					}
 					colIdx++

@@ -412,9 +412,9 @@ func TestFileTool_listFile_Recursive_WithSize(t *testing.T) {
 	assert.NoError(t, err)
 
 	expectedSizes := map[string]int64{
-		"root.txt":          5,
-		"src/main.go":       12,
-		"src/lib/util.go":   11,
+		"root.txt":        5,
+		"src/main.go":     12,
+		"src/lib/util.go": 11,
 	}
 	assert.Equal(t, len(expectedSizes), len(rsp.Files))
 	for _, fi := range rsp.Files {
