@@ -847,5 +847,3 @@ func newTokenCounterHeuristic(modelName string) TokenCounter {
 		return NewSimpleTokenCounter()
 	}
 }
-
-

@@ -65,14 +65,14 @@ func TestExtractOutlineWithRealFile(t *testing.T) {
 	argsJSON, err := json.Marshal(map[string]any{
 		"script_path": scriptPath,
 		"args": map[string]any{
-			"doc_path":          docPath,
-			"doc_name":          docName,
-			"output_path":       outputPath,
-			"encoding":          "auto",
-			"max_output_level":  2,
-			"max_scan_level":    3,
-			"include_tables":    true,
-			"include_images":    true,
+			"doc_path":           docPath,
+			"doc_name":           docName,
+			"output_path":        outputPath,
+			"encoding":           "auto",
+			"max_output_level":   2,
+			"max_scan_level":     3,
+			"include_tables":     true,
+			"include_images":     true,
 			"preview_table_rows": 3,
 		},
 	})
@@ -187,13 +187,13 @@ func TestBatchExtractOutlineWithRealFiles(t *testing.T) {
 	argsJSON, err := json.Marshal(map[string]any{
 		"script_path": scriptPath,
 		"args": map[string]any{
-			"doc_paths":         docPaths,
-			"batch_output_dir":  outputDir,
-			"encoding":          "auto",
-			"max_output_level":  2,
-			"max_scan_level":    3,
-			"include_tables":    true,
-			"include_images":    false,
+			"doc_paths":          docPaths,
+			"batch_output_dir":   outputDir,
+			"encoding":           "auto",
+			"max_output_level":   2,
+			"max_scan_level":     3,
+			"include_tables":     true,
+			"include_images":     false,
 			"preview_table_rows": 3,
 		},
 	})

@@ -163,7 +163,7 @@ var (
 			InputTokensFloor:       imodel.DefaultInputTokensFloor,
 			MaxInputTokensRatio:    imodel.DefaultMaxInputTokensRatio,
 		},
-		OptimizeForCache:                   false,
+		OptimizeForCache:                 false,
 		IncludeOutputSchemaInDescription: true,
 	}
 )

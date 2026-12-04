@@ -1600,15 +1600,15 @@ func TestRuntimeGatewayRunOptions(t *testing.T) {
 				input.Extensions[extensionKey],
 			)
 			return context.WithValue(
-					ctx,
-					ctxValueKey,
-					ctxValue,
-				), []agent.RunOption{
-					agent.WithExternalTools(
-						[]tool.Tool{stubTool{name: toolName}},
-					),
-					agent.WithInstruction(dynamicInstruction),
-				}, nil
+				ctx,
+				ctxValueKey,
+				ctxValue,
+			), []agent.RunOption{
+				agent.WithExternalTools(
+					[]tool.Tool{stubTool{name: toolName}},
+				),
+				agent.WithInstruction(dynamicInstruction),
+			}, nil
 		}),
 	})
 

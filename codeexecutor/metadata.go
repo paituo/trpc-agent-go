@@ -412,9 +412,7 @@ func SaveMetadata(root string, md WorkspaceMetadata) error {
 // concurrent writers compatible across platforms.
 func replaceMetadataFile(src, dest string) error {
 	err := os.Rename(src, dest)
-	for attempt := 0;
-		err != nil && errors.Is(err, os.ErrPermission) && attempt < 50;
-		attempt++ {
+	for attempt := 0; err != nil && errors.Is(err, os.ErrPermission) && attempt < 50; attempt++ {
 		time.Sleep(2 * time.Millisecond)
 		err = os.Rename(src, dest)
 	}
