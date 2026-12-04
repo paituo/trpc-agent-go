@@ -64,10 +64,10 @@ type ConnectionConfig struct {
 	// STDIO configuration.
 	Command string   `json:"command,omitempty"`
 	Args    []string `json:"args,omitempty"`
-
-	// Env holds environment variables passed to the spawned stdio server
-	// process. They are merged on top of the current process environment.
-	// Env is only used by the stdio transport; HTTP transports ignore it.
+	// Env contains additional environment variables for a stdio MCP server.
+	// The child process inherits the current process environment, and entries
+	// in Env override inherited values with the same name. It is ignored for
+	// other transports.
 	Env map[string]string `json:"env,omitempty"`
 
 	// Common configuration.
@@ -76,6 +76,9 @@ type ConnectionConfig struct {
 	// Description provides a capability summary of this MCP server.
 	// When set, mcpbroker exposes it in mcp_list_servers so the model can
 	// decide which server to explore without listing every tool first.
+	// ToolSet.Description also returns it, so hosts that present the
+	// ToolSet's tools as one group, such as a provider-native tool
+	// namespace, use it as the group description.
 	Description string `json:"description,omitempty"`
 
 	// Advanced configuration.

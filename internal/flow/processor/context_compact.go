@@ -15,7 +15,6 @@ import (
 	"unicode/utf8"
 
 	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/log"
 	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
@@ -40,10 +39,20 @@ const (
 	// means "framework will not modify tool results".
 	DefaultContextCompactionOversizedToolResultMaxTokens = 8192
 
-	historicalToolResultPlaceholder     = "Historical tool result omitted to save context."
-	currentRequestToolResultPlaceholder = "Current-request tool result omitted to save context."
-	sessionLoadToolName                 = "session_load"
-	policyToolResultPlaceholder         = "Tool result omitted by context compaction policy."
+	// historicalToolResultPlaceholder replaces historical tool result content
+	// after context compaction. The message MUST make it clear that the call
+	// succeeded and returned data that was already consumed, otherwise the
+	// model may interpret the elided payload as a failed/missing call and
+	// retry side-effecting tools at the top of the context window.
+	historicalToolResultPlaceholder = "[elided] Previous tool call " +
+		"succeeded and its result was already consumed by the assistant; " +
+		"payload has been dropped to save context. Use the available " +
+		"summary or recovery hints first. Re-run only read-only or " +
+		"idempotent tools when exact data is essential; do not repeat " +
+		"side-effecting operations just to recover this payload."
+	sessionLoadToolName         = "session_load"
+	policyToolResultPlaceholder = "Tool result omitted by context " +
+		"compaction policy."
 )
 
 type toolResultRecoveryRef struct {
@@ -88,8 +97,6 @@ func recoverableToolResultPlaceholder(ref toolResultRecoveryRef) string {
 	switch ref.Reason {
 	case "current_invocation_summary":
 		b.WriteString(compactedToolResultPlaceholder)
-	case "current_request_compaction":
-		b.WriteString(currentRequestToolResultPlaceholder)
 	default:
 		b.WriteString(historicalToolResultPlaceholder)
 	}
@@ -116,14 +123,12 @@ func recoverableTruncationMarker(
 	if ref.ToolName != "" {
 		fmt.Fprintf(&b, "; tool_name=%s", ref.ToolName)
 	}
-	if ref.Reason != "" {
-		fmt.Fprintf(&b, "; reason=%s", ref.Reason)
-	}
 	if ref.SessionLoadAvailable {
-		b.WriteString("; use session_load ...]\n\n")
+		b.WriteString("; use session_load ...")
 	} else {
-		b.WriteString("; compacted]\n\n")
+		b.WriteString("; re-run only safe read-only/idempotent tools")
 	}
+	b.WriteString("]\n\n")
 	return b.String()
 }
 
@@ -146,20 +151,6 @@ func compactRecoverableTruncationMarker(
 			b.WriteString("; ")
 		}
 		fmt.Fprintf(&b, "tool_call_id=%s", ref.ToolCallID)
-		wroteField = true
-	}
-	if ref.ToolName != "" {
-		if wroteField {
-			b.WriteString("; ")
-		}
-		fmt.Fprintf(&b, "tool_name=%s", ref.ToolName)
-		wroteField = true
-	}
-	if ref.Reason != "" {
-		if wroteField {
-			b.WriteString("; ")
-		}
-		fmt.Fprintf(&b, "reason=%s", ref.Reason)
 		wroteField = true
 	}
 	if wroteField {
@@ -210,16 +201,13 @@ func isRecoverablePlaceholderContent(content string) bool {
 	if content == compactedToolResultPlaceholder {
 		return true
 	}
-	if content == currentRequestToolResultPlaceholder {
-		return true
-	}
 	return strings.HasPrefix(content, historicalToolResultPlaceholder+"\n") ||
-		strings.HasPrefix(content, compactedToolResultPlaceholder+"\n") ||
-		strings.HasPrefix(content, currentRequestToolResultPlaceholder+"\n")
+		strings.HasPrefix(content, compactedToolResultPlaceholder+"\n")
 }
 
 // ContextCompactionConfig controls request-side history compaction applied
 // while projecting session events into a model request.
+// Tool results with opaque provider-native replay data are preserved in full.
 type ContextCompactionConfig struct {
 	Enabled             bool
 	KeepRecentRequests  int
@@ -253,8 +241,10 @@ type ContextCompactionSkipRecentFunc func(events []event.Event) int
 // ContextCompactionStats reports how much prompt history was compacted during
 // request projection.
 type ContextCompactionStats struct {
-	ToolResultsCompacted      int
-	EstimatedTokensSaved      int
+	ToolResultsCompacted int
+	EstimatedTokensSaved int
+	// OversizedResultsTruncated and OversizedTokensSaved feed the downstream
+	// oversized-truncation metric in internal/telemetry.
 	OversizedResultsTruncated int
 	OversizedTokensSaved      int
 }
@@ -280,11 +270,7 @@ func normalizeContextCompactionConfig(
 		cfg.OversizedToolResultMaxTokens = 0
 	}
 	if cfg.TokenCounter == nil {
-		log.DebugfContext(context.Background(),
-			"token-counter-fallback: normalizeContextCompactionConfig using default SimpleTokenCounter(4.0), "+
-				"configure WithContextCompactionTokenCounter for Chinese text accuracy",
-		)
-		cfg.TokenCounter = model.NewTokenCounter("")
+		cfg.TokenCounter = model.NewSimpleTokenCounter()
 	}
 	cfg.toolResultCompactionRules.forceCleanToolNames = normalizeToolNameSet(
 		cfg.toolResultCompactionRules.forceCleanToolNames,
@@ -715,7 +701,7 @@ func truncateOversizedToolResultMessage(
 		ctx,
 		msg,
 		maxTokens,
-		model.NewTokenCounter(""), // TODO: pass model.TokenCounter from caller to avoid fallback to SimpleTokenCounter(4.0).
+		model.NewSimpleTokenCounter(),
 	)
 }
 
@@ -746,7 +732,7 @@ func truncateOversizedToolResultMessageWithCounterAndRef(
 	counter model.TokenCounter,
 	ref toolResultRecoveryRef,
 ) (model.Message, bool, int) {
-	if msg.Role != model.RoleTool || msg.ToolID == "" || maxTokens <= 0 {
+	if msg.Role != model.RoleTool || msg.ToolID == "" || msg.ProviderData != nil || maxTokens <= 0 {
 		return msg, false, 0
 	}
 	if msg.Content == "" && len(msg.ContentParts) == 0 {
@@ -760,10 +746,7 @@ func truncateOversizedToolResultMessageWithCounterAndRef(
 		return msg, false, 0
 	}
 	if counter == nil {
-		log.WarnfContext(ctx,
-			"token-counter-fallback: truncateOversizedToolResultMessageWithCounter using SimpleTokenCounter(4.0)",
-		)
-		counter = model.NewTokenCounter("") // TODO: pass model.TokenCounter from caller to avoid fallback to SimpleTokenCounter(4.0).
+		counter = model.NewSimpleTokenCounter()
 	}
 
 	originalTokens, err := counter.CountTokens(ctx, msg)
@@ -879,7 +862,10 @@ func cleanToolResultMessageWithCounter(
 	msg model.Message,
 	counter model.TokenCounter,
 ) (model.Message, bool, int) {
-	if msg.Role != model.RoleTool || msg.ToolID == "" {
+	// Opaque results must remain paired with their native calls. Replacing the
+	// visible content cannot compact their replay payload and discarding that
+	// payload would turn the result into an unrelated ordinary tool response.
+	if msg.Role != model.RoleTool || msg.ToolID == "" || msg.ProviderData != nil {
 		return msg, false, 0
 	}
 	if msg.Content == "" && len(msg.ContentParts) == 0 {
@@ -891,7 +877,7 @@ func cleanToolResultMessageWithCounter(
 		return msg, false, 0
 	}
 	if counter == nil {
-		counter = model.NewTokenCounter("") // TODO: pass model.TokenCounter from caller to avoid fallback to SimpleTokenCounter(4.0).
+		counter = model.NewSimpleTokenCounter()
 	}
 
 	// Force-clean is policy-driven, not threshold-driven. Even if token
@@ -901,21 +887,9 @@ func cleanToolResultMessageWithCounter(
 	if err != nil {
 		originalTokens = 0
 	}
-	compactedContent := policyToolResultPlaceholder
-	if msg.ToolID != "" {
-		ref := toolResultRecoveryRef{
-			ToolCallID: msg.ToolID,
-			ToolName:   msg.ToolName,
-			Reason:     "policy_force_clean",
-		}
-		var b strings.Builder
-		b.WriteString(policyToolResultPlaceholder)
-		writeRecoveryRefLines(&b, ref)
-		compactedContent = b.String()
-	}
 	compacted := model.Message{
 		Role:     msg.Role,
-		Content:  compactedContent,
+		Content:  policyToolResultPlaceholder,
 		ToolID:   msg.ToolID,
 		ToolName: msg.ToolName,
 	}
@@ -939,7 +913,7 @@ func compactHistoricalToolResultMessage(
 		ctx,
 		msg,
 		maxTokens,
-		model.NewTokenCounter(""), // TODO: pass model.TokenCounter from caller to avoid fallback to SimpleTokenCounter(4.0).
+		model.NewSimpleTokenCounter(),
 	)
 }
 
@@ -970,7 +944,7 @@ func compactHistoricalToolResultMessageWithCounterAndRef(
 	counter model.TokenCounter,
 	ref toolResultRecoveryRef,
 ) (model.Message, bool, int) {
-	if msg.Role != model.RoleTool || msg.ToolID == "" || maxTokens <= 0 {
+	if msg.Role != model.RoleTool || msg.ToolID == "" || msg.ProviderData != nil || maxTokens <= 0 {
 		return msg, false, 0
 	}
 	if isRecoverablePlaceholderContent(msg.Content) && len(msg.ContentParts) == 0 {
@@ -978,10 +952,7 @@ func compactHistoricalToolResultMessageWithCounterAndRef(
 	}
 
 	if counter == nil {
-		log.WarnfContext(ctx,
-			"token-counter-fallback: compactHistoricalToolResultMessageWithCounter using SimpleTokenCounter(4.0)",
-		)
-		counter = model.NewTokenCounter("") // TODO: pass model.TokenCounter from caller to avoid fallback to SimpleTokenCounter(4.0).
+		counter = model.NewSimpleTokenCounter()
 	}
 	originalTokens, err := counter.CountTokens(ctx, msg)
 	if err != nil || originalTokens <= maxTokens {

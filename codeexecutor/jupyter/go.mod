@@ -1,6 +1,6 @@
 module trpc.group/trpc-go/trpc-agent-go/codeexecutor/jupyter
 
-go 1.21
+go 1.24.0
 
 replace trpc.group/trpc-go/trpc-agent-go => ../..
 
@@ -8,7 +8,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/websocket v1.5.3
 	github.com/stretchr/testify v1.11.1
-	trpc.group/trpc-go/trpc-agent-go v0.4.0
+	trpc.group/trpc-go/trpc-agent-go v1.12.0
 )
 
 require (

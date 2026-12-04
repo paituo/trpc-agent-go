@@ -1,6 +1,6 @@
 module trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/gemini
 
-go 1.23.0
+go 1.24.0
 
 toolchain go1.24.10
 
@@ -8,7 +8,7 @@ replace trpc.group/trpc-go/trpc-agent-go => ../../..
 
 require (
 	google.golang.org/genai v1.0.0
-	trpc.group/trpc-go/trpc-agent-go v0.2.0
+	trpc.group/trpc-go/trpc-agent-go v1.12.0
 )
 
 require (

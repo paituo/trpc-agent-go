@@ -1,6 +1,6 @@
 module trpc.group/trpc-go/trpc-agent-go/session/mysql
 
-go 1.21.0
+go 1.24.0
 
 toolchain go1.24.4
 
@@ -14,7 +14,7 @@ require (
 	github.com/go-sql-driver/mysql v1.9.3
 	github.com/google/uuid v1.6.0
 	github.com/stretchr/testify v1.11.1
-	trpc.group/trpc-go/trpc-agent-go v0.5.0
+	trpc.group/trpc-go/trpc-agent-go v1.12.0
 	trpc.group/trpc-go/trpc-agent-go/storage/mysql v0.5.0
 )
 

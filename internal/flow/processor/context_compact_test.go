@@ -76,7 +76,7 @@ func TestRecoveryRefLinesKeepToolCallIDWithoutEventID(t *testing.T) {
 	require.Contains(t, placeholder, "tool_name: worker")
 	require.NotContains(t, placeholder, "recoverable: false")
 	require.NotContains(t, placeholder, "Use session_load")
-	require.Contains(t, placeholder, "read-only, idempotent, or safe")
+	require.Contains(t, placeholder, "read-only or idempotent")
 	require.Contains(t, placeholder, "do not repeat side-effecting")
 
 	withLoad := recoverableToolResultPlaceholder(
@@ -467,8 +467,8 @@ func TestCompactIncrementEvents_ForceCleansOnlyUnprotectedToolNames(t *testing.T
 	)
 
 	require.Len(t, compacted, 4)
-	require.Contains(t, compacted[0].Response.Choices[0].Message.Content,
-		policyToolResultPlaceholder)
+	require.Equal(t, policyToolResultPlaceholder,
+		compacted[0].Response.Choices[0].Message.Content)
 	require.Equal(t, "recent result",
 		compacted[1].Response.Choices[0].Message.Content)
 	require.Equal(t, "skip result",
@@ -713,12 +713,7 @@ func TestContextCompactionSessionLoadRecoveryDerivedFromRequestTools(t *testing.
 func TestTruncateOversizedToolResultMessages_SkipsForceCleanForCurrentMessages(t *testing.T) {
 	p := NewContentRequestProcessor(
 		WithEnableContextCompaction(true),
-		// 48 > the recoverable truncation marker's lower-bound token cost
-		// (~33 tokens for this tool_call_id/tool_name/reason), so the binary
-		// search in truncateMiddleToTokenBudget can actually find a candidate
-		// that fits the budget. A budget below the marker floor makes the
-		// truncation degenerate to "no truncation" and fails the NotEqual check.
-		WithContextCompactionOversizedToolResultMaxTokens(48),
+		WithContextCompactionOversizedToolResultMaxTokens(16),
 		WithContextCompactionForceCleanToolNames("shell"),
 		WithContextCompactionKeepToolNames("session_load"),
 	)
@@ -747,9 +742,7 @@ func TestTruncateOversizedToolResultMessages_SkipsForceCleanForCurrentMessages(t
 func TestTruncateOversizedToolResultMessages_MissingToolNameSkipsNamedRules(t *testing.T) {
 	p := NewContentRequestProcessor(
 		WithEnableContextCompaction(true),
-		// 48 > the recoverable truncation marker's lower-bound token cost
-		// (~29 tokens when tool_name is empty) so truncation can succeed.
-		WithContextCompactionOversizedToolResultMaxTokens(48),
+		WithContextCompactionOversizedToolResultMaxTokens(16),
 		WithContextCompactionForceCleanToolNames("shell"),
 	)
 	messages := []model.Message{
@@ -886,7 +879,7 @@ func TestCompactIncrementEvents_CurrentResultNoSessionLoadHint(t *testing.T) {
 	require.Contains(t, got, "characters truncated from tool result")
 	require.Contains(t, got, "tool_call_id=tool-call-current")
 	require.NotContains(t, got, "session_load")
-	require.Contains(t, got, "compacted]")
+	require.Contains(t, got, "re-run only safe read-only/idempotent tools")
 }
 
 func TestCompactIncrementEvents_CurrentResultWithEventIDHasSessionLoadHint(
@@ -1169,14 +1162,10 @@ func TestTruncateOversizedToolResultMessage_UsesConfiguredCounter(t *testing.T) 
 		"HEAD-"+strings.Repeat("middle-", 80)+"-TAIL",
 	)
 
-	// 160 > the recoverable truncation marker's lower-bound token cost under
-	// this counter (approxRunesPerToken=1 makes the marker ~134 tokens). A
-	// budget below the marker floor makes truncation degenerate to "no
-	// truncation" and fails the changed/savedTokens checks.
 	compacted, changed, savedTokens := truncateOversizedToolResultMessageWithCounter(
 		context.Background(),
 		msg,
-		160,
+		80,
 		counter,
 	)
 
@@ -1184,7 +1173,7 @@ func TestTruncateOversizedToolResultMessage_UsesConfiguredCounter(t *testing.T) 
 	require.Greater(t, savedTokens, 0)
 	tokens, err := counter.CountTokens(context.Background(), compacted)
 	require.NoError(t, err)
-	require.LessOrEqual(t, tokens, 160)
+	require.LessOrEqual(t, tokens, 80)
 	require.True(t, strings.HasPrefix(compacted.Content, "HEAD-"))
 	require.True(t, strings.HasSuffix(compacted.Content, "-TAIL"))
 }
@@ -1254,7 +1243,7 @@ func TestToolResultCompactionHelpers_HandleTokenCounterErrors(t *testing.T) {
 		},
 	)
 	require.True(t, changed)
-	require.Contains(t, cleaned.Content, policyToolResultPlaceholder)
+	require.Equal(t, policyToolResultPlaceholder, cleaned.Content)
 	require.Zero(t, savedTokens)
 
 	compacted, changed, savedTokens := compactHistoricalToolResultMessageWithCounter(

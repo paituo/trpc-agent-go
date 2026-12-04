@@ -1,10 +1,10 @@
 module trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/huggingface
 
-go 1.21
+go 1.24.0
 
 replace trpc.group/trpc-go/trpc-agent-go => ../../..
 
-require trpc.group/trpc-go/trpc-agent-go v0.5.0
+require trpc.group/trpc-go/trpc-agent-go v1.12.0
 
 require (
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect

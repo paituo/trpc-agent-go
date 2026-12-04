@@ -185,7 +185,7 @@ func transformInvokeAgent(span *tracepb.Span) {
 			// compared to the old behavior (Chat-only token accounting).
 		case semconvtrace.KeyGenAIUsageInputTokens, semconvtrace.KeyGenAIUsageOutputTokens,
 			semconvtrace.KeyGenAIUsageInputTokensCached, semconvtrace.KeyGenAIUsageInputTokensCacheRead,
-			semconvtrace.KeyGenAIUsageInputTokensCacheCreation:
+			semconvtrace.KeyGenAIUsageInputTokensCacheCreation, semconvtrace.KeyGenAIUsageInputTokensCacheAccounting:
 		// Skip trace-level input/output that may have been set via baggage
 		// propagation; they will be set explicitly below from the authoritative
 		// OTel message source.
@@ -223,6 +223,7 @@ type llmSpanCollected struct {
 	outputMessagesOTel *string
 	toolDefinitions    *string
 	usage              usageDetails
+	usageAccounting    string
 	attrs              []*commonpb.KeyValue // non-LLM attributes to keep
 }
 
@@ -248,7 +249,7 @@ func transformCallLLM(span *tracepb.Span) {
 	}
 
 	// observation.usage_details
-	usage := collected.usage.normalized()
+	usage := collected.usage.normalized(collected.usageAccounting)
 	if !usage.empty() {
 		if usageJSON, err := json.Marshal(usage); err == nil {
 			newAttributes = append(newAttributes, stringKV(observationUsageDetails, string(usageJSON)))
@@ -296,6 +297,8 @@ func collectLLMSpanAttributes(attrs []*commonpb.KeyValue) llmSpanCollected {
 			c.usage.InputCacheRead = attr.Value.GetIntValue()
 		case semconvtrace.KeyGenAIUsageInputTokensCacheCreation:
 			c.usage.InputCacheCreation = attr.Value.GetIntValue()
+		case semconvtrace.KeyGenAIUsageInputTokensCacheAccounting:
+			c.usageAccounting = attr.Value.GetStringValue()
 		default:
 			c.attrs = append(c.attrs, attr)
 		}
