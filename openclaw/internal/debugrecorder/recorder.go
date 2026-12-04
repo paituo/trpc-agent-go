@@ -1097,7 +1097,7 @@ func compressEventsFile(path string) error {
 	if err != nil {
 		return fmt.Errorf("debug recorder: open events: %w", err)
 	}
-	defer src.Close()
+	defer func() { _ = src.Close() }()
 
 	temp, err := os.CreateTemp(
 		filepath.Dir(path),
@@ -1177,6 +1177,16 @@ func compressEventsFile(path string) error {
 		)
 	}
 	keepTemp = true
+
+	// Close the source before unlinking it. Windows refuses to delete a file
+	// that still has an open handle, while POSIX silently allows it, so the
+	// plain defer would leave Close failing on Windows only.
+	if err := src.Close(); err != nil {
+		return fmt.Errorf(
+			"debug recorder: close raw events: %w",
+			err,
+		)
+	}
 
 	if err := os.Remove(path); err != nil {
 		return fmt.Errorf(
