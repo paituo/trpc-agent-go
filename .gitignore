@@ -99,3 +99,7 @@ examples/
 bowei-openclaw-test/
 examples/
 session/pgvector/
+.dbg/
+.workbuddy/
+temp2/
+openclaw/run-debug-openclaw.ps1
