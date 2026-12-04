@@ -76,6 +76,9 @@ func defaultLangfuseTraceAttributeFilter(member baggage.Member) bool {
 }
 
 func (p *baggageBatchSpanProcessor) OnEnd(span sdktrace.ReadOnlySpan) {
+	if isSuccessNoiseSpan(span) {
+		return
+	}
 	if p.next != nil {
 		p.next.OnEnd(span)
 	}
