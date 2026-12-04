@@ -27,6 +27,26 @@ import (
 	atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
 )
 
+// headerIngestionVersion is the header Langfuse v4 reads to route native OTLP
+// spans to the direct ingestion path instead of the dual-write staging
+// pipeline. Producers that attach the trace-level attributes themselves
+// (langfuse.session.id, langfuse.user.id, langfuse.trace.tags, ...) can send it
+// to avoid the ~15 minute staging delay.
+const headerIngestionVersion = "x-langfuse-ingestion-version"
+
+// buildHeaders assembles the HTTP headers for OTLP export. The ingestion
+// version header is omitted when unset, which keeps v3 requests byte-identical
+// to the previous behaviour.
+func buildHeaders(cfg *config) map[string]string {
+	headers := map[string]string{
+		"Authorization": fmt.Sprintf("Basic %s", encodeAuth(cfg.publicKey, cfg.secretKey)),
+	}
+	if cfg.ingestionVersion != "" {
+		headers[headerIngestionVersion] = cfg.ingestionVersion
+	}
+	return headers
+}
+
 // Start starts telemetry with Langfuse integration using the function option pattern.
 func Start(ctx context.Context, opts ...Option) (clean func(context.Context) error, err error) {
 	// Start with default config from environment
@@ -46,9 +66,7 @@ func Start(ctx context.Context, opts ...Option) (clean func(context.Context) err
 
 	otelOpts := []otlptracehttp.Option{
 		otlptracehttp.WithEndpoint(config.host),
-		otlptracehttp.WithHeaders(map[string]string{
-			"Authorization": fmt.Sprintf("Basic %s", encodeAuth(config.publicKey, config.secretKey)),
-		}),
+		otlptracehttp.WithHeaders(buildHeaders(config)),
 		otlptracehttp.WithURLPath("/api/public/otel/v1/traces"),
 	}
 

@@ -52,18 +52,20 @@ func TestNewConfigFromEnv(t *testing.T) {
 				"LANGFUSE_HOST":       "https://test.langfuse.com",
 			},
 			expected: &config{
-				secretKey: "test-secret",
-				publicKey: "test-public",
-				host:      "https://test.langfuse.com",
+				secretKey:        "test-secret",
+				publicKey:        "test-public",
+				host:             "https://test.langfuse.com",
+				ingestionVersion: "4",
 			},
 		},
 		{
 			name:    "without environment variables (defaults)",
 			envVars: map[string]string{},
 			expected: &config{
-				secretKey: "",
-				publicKey: "",
-				host:      "",
+				secretKey:        "",
+				publicKey:        "",
+				host:             "",
+				ingestionVersion: "4",
 			},
 		},
 		{
@@ -72,9 +74,10 @@ func TestNewConfigFromEnv(t *testing.T) {
 				"LANGFUSE_SECRET_KEY": "custom-secret",
 			},
 			expected: &config{
-				secretKey: "custom-secret",
-				publicKey: "",
-				host:      "",
+				secretKey:        "custom-secret",
+				publicKey:        "",
+				host:             "",
+				ingestionVersion: "4",
 			},
 		},
 	}

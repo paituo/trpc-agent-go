@@ -69,12 +69,28 @@ func WithObservationLeafValueMaxBytes(maxBytes int) Option {
 	}
 }
 
+// WithIngestionVersion sets the value of the x-langfuse-ingestion-version
+// header sent with every OTLP export request.
+//
+// Langfuse v4 uses this header to decide whether native OTel spans are written
+// straight into the events tables (direct) or routed through the server-side
+// staging pipeline, which adds roughly 15 minutes of ingestion delay. Sending
+// "4" opts into the direct path, which is the default behaviour of this package.
+// Pass an empty string to omit the header entirely and fall back to v3
+// ingestion behaviour.
+func WithIngestionVersion(version string) Option {
+	return func(cfg *config) {
+		cfg.ingestionVersion = version
+	}
+}
+
 // config holds Langfuse configuration options.
 type config struct {
 	secretKey                    string
 	publicKey                    string
 	host                         string
 	insecure                     bool
+	ingestionVersion             string
 	maxObservationLeafValueBytes *int
 }
 
@@ -86,6 +102,10 @@ type config struct {
 //	LANGFUSE_HOST: Langfuse host in "hostname:port" format (e.g., "cloud.langfuse.com:443")
 //	LANGFUSE_INSECURE: Set to "true" for insecure connections (development only)
 //	LANGFUSE_OBSERVATION_LEAF_VALUE_MAX_BYTES: Optional; max byte length for each observation JSON leaf value (unset by default)
+//	LANGFUSE_INGESTION_VERSION: value for the x-langfuse-ingestion-version
+//	  header. Defaults to "4", opting into the Langfuse v4 direct ingestion
+//	  path. Set it to the empty string to omit the header entirely and keep
+//	  pre-v4 ingestion behaviour.
 func newConfigFromEnv() *config {
 	leafBytes := getEnvIntPtr("LANGFUSE_OBSERVATION_LEAF_VALUE_MAX_BYTES")
 	return &config{
@@ -93,6 +113,7 @@ func newConfigFromEnv() *config {
 		publicKey:                    getEnv("LANGFUSE_PUBLIC_KEY", ""),
 		host:                         getEnv("LANGFUSE_HOST", ""),
 		insecure:                     getEnv("LANGFUSE_INSECURE", "") == "true",
+		ingestionVersion:             getEnv("LANGFUSE_INGESTION_VERSION", "4"),
 		maxObservationLeafValueBytes: leafBytes,
 	}
 }
