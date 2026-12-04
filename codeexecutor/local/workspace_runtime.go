@@ -61,6 +61,13 @@ const (
 	// WorkspaceModeTrustedLocal reuses WorkRoot as the workspace root.
 	// Cleanup becomes a no-op to avoid deleting user directories.
 	WorkspaceModeTrustedLocal
+	// WorkspaceModeWorkspaceRoot creates a stable workspace directory named by
+	// the (sanitized) workspace id directly under WorkRoot, i.e.
+	// <WorkRoot>/<workspaceid>. Unlike WorkspaceModeIsolated, repeated runs of
+	// the same workspace reuse one directory, giving a stable, predictable
+	// per-workspace output location. Cleanup is a no-op, matching
+	// WorkspaceModeTrustedLocal.
+	WorkspaceModeWorkspaceRoot
 )
 
 // NewRuntime creates a new local Runtime. When workRoot is empty, a
@@ -161,9 +168,15 @@ func (r *Runtime) CreateWorkspace(
 		}
 	}, execID)
 
-	// Make workspace path unique to avoid collisions between runs.
-	suf := time.Now().UnixNano()
-	wsPath := filepath.Join(base, fmt.Sprintf("ws_%s_%d", safe, suf))
+	var wsPath string
+	if r.Mode == WorkspaceModeWorkspaceRoot {
+		// Stable per-workspace dir: <WorkRoot>/<sanitized workspaceid>.
+		// Reuse across runs in the same session (output lands in the same place).
+		wsPath = filepath.Join(base, safe)
+	} else {
+		// Make workspace path unique to avoid collisions between runs.
+		wsPath = filepath.Join(base, fmt.Sprintf("ws_%s_%d", safe, time.Now().UnixNano()))
+	}
 	if err := os.MkdirAll(wsPath, 0o777); err != nil {
 		span.SetStatus(codes.Error, err.Error())
 		return codeexecutor.Workspace{}, err
@@ -240,7 +253,7 @@ func (r *Runtime) Cleanup(
 	_, span := atrace.Tracer.Start(ctx, codeexecutor.SpanWorkspaceCleanup)
 	span.SetAttributes(attribute.String(codeexecutor.AttrPath, ws.Path))
 	defer span.End()
-	if r.Mode == WorkspaceModeTrustedLocal {
+	if r.Mode == WorkspaceModeTrustedLocal || r.Mode == WorkspaceModeWorkspaceRoot {
 		return nil
 	}
 	if ws.Path == "" {
