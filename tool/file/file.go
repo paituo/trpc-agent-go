@@ -23,6 +23,7 @@ import (
 	"strings"
 
 	"github.com/bmatcuk/doublestar/v4"
+	"trpc.group/trpc-go/trpc-agent-go/agent"
 	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
@@ -78,6 +79,20 @@ type Option func(*fileToolSet)
 func WithBaseDir(baseDir string) Option {
 	return func(f *fileToolSet) {
 		f.baseDir = baseDir
+	}
+}
+
+// WithSessionScopedBaseDir controls whether file operations are scoped to a
+// per-session subdirectory (<baseDir>/<sanitized session id>) when the context
+// carries an invocation with a session id.
+//
+// It is disabled by default so the static base directory semantics stay
+// unchanged for library users. Session-oriented hosts (for example openclaw)
+// enable it so concurrent sessions sharing one base directory cannot overwrite
+// each other's files.
+func WithSessionScopedBaseDir(enabled bool) Option {
+	return func(f *fileToolSet) {
+		f.sessionScopedBaseDir = enabled
 	}
 }
 
@@ -212,6 +227,7 @@ func WithName(name string) Option {
 // fileToolSet implements the ToolSet interface for file operations.
 type fileToolSet struct {
 	baseDir                  string
+	sessionScopedBaseDir     bool
 	extraReadRoots           []string
 	readOnlyRootSkipped      map[string]error
 	hasInputsDir             bool
@@ -372,8 +388,36 @@ func NewToolSet(opts ...Option) (tool.ToolSet, error) {
 // derive a narrower base (e.g. a per-session subdirectory) from ctx. All tool
 // methods resolve both their reported BaseDirectory and their read/write paths
 // through this method so a single override keeps them consistent.
-func (f *fileToolSet) baseDirFor(_ context.Context) string {
+func (f *fileToolSet) baseDirFor(ctx context.Context) string {
+	if f == nil || strings.TrimSpace(f.baseDir) == "" {
+		return f.baseDir
+	}
+	if !f.sessionScopedBaseDir {
+		return f.baseDir
+	}
+	if inv, ok := agent.InvocationFromContext(ctx); ok && inv != nil &&
+		inv.Session != nil && strings.TrimSpace(inv.Session.ID) != "" {
+		return filepath.Join(f.baseDir, sanitizeWorkspaceID(inv.Session.ID))
+	}
 	return f.baseDir
+}
+
+// sanitizeWorkspaceID maps a session id to a filesystem-safe directory name
+// (keeping [A-Za-z0-9_-], replacing every other rune with '_'). It mirrors
+// the cleaning applied when the workspace directory is derived from a
+// workspace/session id, keeping fs tools and workspace tools in sync.
+func sanitizeWorkspaceID(id string) string {
+	return strings.Map(func(r rune) rune {
+		switch {
+		case r >= 'a' && r <= 'z',
+			r >= 'A' && r <= 'Z',
+			r >= '0' && r <= '9',
+			r == '-', r == '_':
+			return r
+		default:
+			return '_'
+		}
+	}, id)
 }
 
 // resolvePath validates a path to prevent directory traversal attacks,

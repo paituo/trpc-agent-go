@@ -523,6 +523,9 @@ func newFileToolSet(
 	if name := strings.TrimSpace(spec.Name); name != "" {
 		opts = append(opts, file.WithName(name))
 	}
+	// openclaw 以 session 为运行单元：同一 baseDir 下并发 session 若共用
+	// 目录会互相覆盖产物，这里显式开启按 session 分根。
+	opts = append(opts, file.WithSessionScopedBaseDir(true))
 
 	fs, err := file.NewToolSet(opts...)
 	if err != nil {
