@@ -1779,7 +1779,12 @@ func TestConvertCodeExecutorConfigBranches(t *testing.T) {
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "sandbox config requires type")
 
-	for _, typ := range []string{"none", "local", "remote"} {
+	// bowei patch 0015：type=local 为合法取值（也是默认值），不再报 invalid type。
+	localCfg, err := convertCodeExecutorConfig(&codeExecutorConfig{Type: "local"})
+	require.NoError(t, err)
+	require.Equal(t, codeExecutorTypeLocal, localCfg.Type)
+
+	for _, typ := range []string{"none", "remote"} {
 		_, err = convertCodeExecutorConfig(&codeExecutorConfig{Type: typ})
 		require.Error(t, err)
 		require.Contains(t, err.Error(), "invalid type")
@@ -1790,7 +1795,9 @@ func TestConvertCodeExecutorConfigBranches(t *testing.T) {
 		Sandbox: &sandboxCodeExecutorConfig{},
 	})
 	require.Error(t, err)
-	require.Contains(t, err.Error(), "invalid type")
+	// sandbox 段只对 type=sandbox 有意义；配在 local 上仍是配置错误，
+	// 但报错文案是「sandbox config requires type」，不是 invalid type。
+	require.Contains(t, err.Error(), "sandbox config requires type")
 }
 
 func TestConvertSandboxCodeExecutorConfigValidationBranches(t *testing.T) {

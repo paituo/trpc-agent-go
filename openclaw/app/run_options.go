@@ -57,6 +57,7 @@ const (
 	memoryBackendPGVector  = "pgvector"
 
 	codeExecutorTypeSandbox = "sandbox"
+	codeExecutorTypeLocal   = "local"
 
 	sandboxBackendAuto            = "auto"
 	sandboxBackendLinuxBubblewrap = "linux-bubblewrap"
@@ -1702,6 +1703,7 @@ type codeExecutorConfig struct {
 	Type                  string                     `yaml:"type,omitempty"`
 	AutoExecuteCodeBlocks *bool                      `yaml:"auto_execute_code_blocks,omitempty"`
 	Sandbox               *sandboxCodeExecutorConfig `yaml:"sandbox,omitempty"`
+	WorkspaceRoot         string                     `yaml:"workspace_root,omitempty"`
 }
 
 type sandboxCodeExecutorConfig struct {
@@ -1726,6 +1728,7 @@ type codeExecutorOptions struct {
 	Type                  string
 	AutoExecuteCodeBlocks *bool
 	Sandbox               sandboxCodeExecutorOptions
+	WorkspaceRoot         string
 }
 
 type sandboxCodeExecutorOptions struct {
@@ -3126,8 +3129,9 @@ func convertCodeExecutorConfig(
 		Type:                  typeName,
 		AutoExecuteCodeBlocks: cfg.AutoExecuteCodeBlocks,
 	}
+	out.WorkspaceRoot = strings.TrimSpace(cfg.WorkspaceRoot)
 	switch typeName {
-	case "":
+	case "", codeExecutorTypeLocal:
 		if cfg.Sandbox != nil {
 			return codeExecutorOptions{}, fmt.Errorf(
 				"sandbox config requires type %q",
@@ -3144,8 +3148,8 @@ func convertCodeExecutorConfig(
 		return out, nil
 	default:
 		return codeExecutorOptions{}, fmt.Errorf(
-			"invalid type %q: want sandbox or empty",
-			cfg.Type,
+			"invalid type %q: want %q, %q or empty",
+			cfg.Type, codeExecutorTypeLocal, codeExecutorTypeSandbox,
 		)
 	}
 }

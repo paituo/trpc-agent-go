@@ -8339,7 +8339,15 @@ func TestCodeExecutorFromConfigBranches(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, exec)
 
-	for _, typ := range []string{"none", "local", "remote"} {
+	// bowei patch 0015：type=local 是合法取值；enableLocal=false 时不装配
+	// 执行器返回 nil，但不视为配置错误。
+	exec, err = codeExecutorFromConfig("/state", false, codeExecutorOptions{
+		Type: "local",
+	})
+	require.NoError(t, err)
+	require.Nil(t, exec)
+
+	for _, typ := range []string{"none", "remote"} {
 		_, err = codeExecutorFromConfig("/state", false, codeExecutorOptions{
 			Type: typ,
 		})

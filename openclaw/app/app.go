@@ -3497,6 +3497,13 @@ func newAgent(
 		if cfg.RefreshToolSetsOnRun {
 			opts = append(opts, llmagent.WithRefreshToolSetsOnRun(true))
 		}
+		// Inject a scrubbed toolchain PATH (managed python's bin dir) into
+		// skill_run / workspace_exec so skill scripts can resolve python
+		// without depending on the host PATH. deps.ToolEnv returns nil when
+		// the managed tool dir is absent; the option becomes a no-op then.
+		if env := deps.ToolEnv(cfg.StateDir); len(env) > 0 {
+			opts = append(opts, llmagent.WithWorkspaceExecBaseEnv(env))
+		}
 		opts = appendCodeExecutionOptions(opts, exec, cfg.CodeExecutor)
 	}
 	if cfg.SessionSummaryInjectionMode != "" {
@@ -3525,11 +3532,20 @@ func codeExecutorFromConfig(
 	cfg codeExecutorOptions,
 ) (codeexecutor.CodeExecutor, error) {
 	typeName := strings.ToLower(strings.TrimSpace(cfg.Type))
-	if typeName == "" {
-		if enableLocal {
-			return localexec.New(), nil
+	if typeName == "" || typeName == codeExecutorTypeLocal {
+		if !enableLocal {
+			return nil, nil
 		}
-		return nil, nil
+		// bowei workspace model: when a workspace_root is configured, use the
+		// local executor in WorkspaceRoot mode so every session's workspace
+		// lands at <workspace_root>/<sessionid> (stable, predictable output).
+		if root := strings.TrimSpace(cfg.WorkspaceRoot); root != "" {
+			return localexec.New(
+				localexec.WithWorkDir(root),
+				localexec.WithWorkspaceMode(localexec.WorkspaceModeWorkspaceRoot),
+			), nil
+		}
+		return localexec.New(), nil
 	}
 	switch typeName {
 	case codeExecutorTypeSandbox:
